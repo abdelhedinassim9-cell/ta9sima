@@ -1,0 +1,756 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ta9sima </title>
+
+<style>
+:root {
+  --blue:#1687ff;
+  --blue2:#0755b8;
+  --panel:rgba(5,12,27,.88);
+  --line:rgba(120,183,255,.35);
+  --text:#f4f8ff;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(1,8,22,.80),
+      rgba(0,28,67,.65)
+    ),
+    url("waa.jpeg") center 42%/cover fixed no-repeat;
+}
+
+header {
+  text-align:center;
+  padding:28px 15px 18px;
+}
+
+h1 {
+  margin:0;
+  font-size:clamp(30px,5vw,48px);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  text-shadow:0 3px 18px #000;
+}
+
+h1 span { color:#43a5ff; }
+
+.subtitle {
+  margin:9px 0 0;
+  color:#d4e8ff;
+  font-size:14px;
+}
+
+main {
+  width:min(1100px,94%);
+  margin:0 auto 40px;
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:15px;
+  box-shadow:0 12px 40px #0008;
+  backdrop-filter:blur(8px);
+}
+
+.toolbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  justify-content:center;
+  margin-bottom:14px;
+}
+
+button,.upload-label {
+  border:1px solid #368fe8;
+  background:linear-gradient(135deg,#126ac5,#073b7d);
+  color:white;
+  padding:10px 14px;
+  border-radius:9px;
+  font-weight:700;
+  cursor:pointer;
+  font-size:13px;
+  transition:.15s;
+}
+
+button:hover,.upload-label:hover {
+  filter:brightness(1.2);
+  transform:translateY(-1px);
+}
+
+button.secondary {
+  background:#101f35;
+  border-color:#49698e;
+}
+
+button.danger {
+  background:#5b1727;
+  border-color:#a9445d;
+}
+
+input[type=file] { display:none; }
+
+#tiers {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.tier {
+  display:flex;
+  min-height:104px;
+  border:1px solid #ffffff32;
+  border-radius:10px;
+  overflow:hidden;
+  background:rgba(4,12,27,.78);
+}
+
+.tier-label {
+  width:105px;
+  min-width:82px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px;
+  font-size:27px;
+  font-weight:900;
+  color:#07101e;
+  text-align:center;
+  overflow-wrap:anywhere;
+  cursor:pointer;
+  user-select:none;
+}
+
+.tier-items {
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-content:flex-start;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:7px;
+  padding:8px;
+  min-height:102px;
+}
+
+.tier-items.over,#pool.over {
+  outline:2px dashed #70bdff;
+  outline-offset:-4px;
+  background:rgba(20,100,180,.22);
+}
+
+.tile {
+  width:82px;
+  height:82px;
+  border-radius:7px;
+  overflow:hidden;
+  position:relative;
+  cursor:grab;
+  border:1px solid #ffffff50;
+  background:#14243b;
+  touch-action:none;
+  user-select:none;
+}
+
+.tile img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+}
+
+.tile:active { cursor:grabbing; }
+.tile.dragging { opacity:.35; }
+
+.tile .remove {
+  position:absolute;
+  right:3px;
+  top:3px;
+  width:20px;
+  height:20px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:#07101ddd;
+  font-size:14px;
+  line-height:20px;
+  display:none;
+}
+
+.tile:hover .remove { display:block; }
+
+#pool {
+  min-height:120px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:10px;
+  border:1px dashed #5684b8;
+  border-radius:10px;
+  background:#071426b8;
+}
+
+.section-title {
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:1.4px;
+  color:#9bcfff;
+  margin:17px 0 9px;
+  font-weight:800;
+}
+
+.hint {
+  font-size:12px;
+  color:#b8cce3;
+  text-align:center;
+  margin:10px 0 0;
+}
+
+.drag-ghost {
+  position:fixed;
+  z-index:9999;
+  pointer-events:none;
+  width:82px;
+  height:82px;
+  border-radius:8px;
+  overflow:hidden;
+  opacity:.9;
+  box-shadow:0 8px 25px #0009;
+}
+
+.drag-ghost img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+@media(max-width:600px) {
+  header { padding-top:22px; }
+  .panel { padding:10px; }
+
+  .tier-label {
+    width:68px;
+    min-width:68px;
+    font-size:22px;
+  }
+
+  .tile {
+    width:66px;
+    height:66px;
+  }
+
+  .tier { min-height:88px; }
+
+  .tier-items {
+    min-height:86px;
+    gap:5px;
+    padding:6px;
+  }
+
+  .toolbar button,.upload-label {
+    padding:9px 10px;
+    font-size:12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1><span>TA9SIMA</span> </h1>
+  <p class="subtitle">
+    N9ASMOU BIL 3ADEL <h3>😘</h3>
+  </p>
+</header>
+
+<main>
+<section class="panel">
+
+  <div class="toolbar">
+
+    <label class="upload-label" for="imageInput">
+      ＋ ZID TSAWR
+    </label>
+
+    <input id="imageInput" type="file" accept="image/*" multiple>
+
+    <button id="addTier">＋ ZID COLONNE O5RA
+    
+    </button>
+    <button class="secondary" id="undoBtn">↶NE7I COLONNE</button>
+    <button class="secondary" id="resetBtn">3AWED MIL LOUWEL </button>
+
+  </div>
+
+  <div id="tiers"></div>
+
+  <div class="section-title">tsawer bech tratabhom</div>
+
+  <div id="pool" class="dropzone" data-zone="pool"></div>
+
+  <p class="hint">
+   enzel 3al × ili fou9 il taswira bech tne7iha .
+  </p>
+
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+
+const defaultTiers = [
+  {id:'t1',label:'S',color:'#ff6b6b'},
+  {id:'t2',label:'A',color:'#ffad60'},
+  {id:'t3',label:'B',color:'#ffe16a'},
+  {id:'t4',label:'C',color:'#8bd17c'},
+  {id:'t5',label:'D',color:'#70b8ff'}
+];
+
+let state = {
+  tiers: structuredClone(defaultTiers),
+  items: []
+};
+
+let history = [];
+let activeDrag = null;
+let ghost = null;
+let dragOffset = {x:0,y:0};
+
+const $ = id => document.getElementById(id);
+
+function snapshot() {
+  history.push(JSON.stringify(state));
+  if(history.length > 30) history.shift();
+}
+
+function save() {
+  try {
+    localStorage.setItem(
+      'dbrouz-tier-maker',
+      JSON.stringify(state)
+    );
+  } catch(e) {}
+}
+
+function restore() {
+  try {
+    const saved = localStorage.getItem('dbrouz-tier-maker');
+
+    if(saved) {
+      const parsed = JSON.parse(saved);
+
+      if(parsed.tiers && parsed.items) {
+        state = parsed;
+      }
+    }
+  } catch(e) {}
+}
+
+function render() {
+
+  $('tiers').innerHTML = '';
+
+  state.tiers.forEach(t => {
+
+    const row = document.createElement('div');
+    row.className = 'tier';
+    row.dataset.tier = t.id;
+
+    const label = document.createElement('div');
+    label.className = 'tier-label';
+    label.textContent = t.label;
+    label.style.background = t.color;
+    label.title = 'Tap to rename';
+
+    label.onclick = () => {
+      const v = prompt('Tier name:',t.label);
+
+      if(v && v.trim()) {
+        snapshot();
+        t.label = v.trim().slice(0,12);
+        save();
+        render();
+      }
+    };
+
+    const area = document.createElement('div');
+    area.className = 'tier-items dropzone';
+    area.dataset.zone = t.id;
+
+    row.append(label,area);
+    $('tiers').append(row);
+
+    state.items
+      .filter(i => i.zone === t.id)
+      .forEach(item => area.append(makeTile(item)));
+
+  });
+
+  $('pool').innerHTML = '';
+
+  state.items
+    .filter(i => i.zone === 'pool')
+    .forEach(item => $('pool').append(makeTile(item)));
+
+  bindDropzones();
+}
+
+function makeTile(item) {
+
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.dataset.item = item.id;
+
+  const img = document.createElement('img');
+  img.src = item.src;
+  img.alt = 'Tier image';
+
+  const del = document.createElement('button');
+  del.className = 'remove';
+  del.textContent = '×';
+  del.title = 'Delete image';
+
+  del.onclick = e => {
+    e.stopPropagation();
+    snapshot();
+
+    state.items = state.items.filter(
+      x => x.id !== item.id
+    );
+
+    save();
+    render();
+  };
+
+  tile.append(img,del);
+  tile.addEventListener('pointerdown',startDrag);
+
+  return tile;
+}
+
+function bindDropzones() {
+
+  document.querySelectorAll('.dropzone').forEach(z => {
+
+    z.ondragover = e => e.preventDefault();
+
+    z.ondrop = e => {
+      e.preventDefault();
+
+      if(!activeDrag) return;
+
+      moveItem(activeDrag,z.dataset.zone);
+    };
+
+  });
+}
+
+function startDrag(e) {
+
+  if(e.target.closest('.remove')) return;
+
+  e.preventDefault();
+
+  const tile = e.currentTarget;
+  activeDrag = tile.dataset.item;
+
+  const rect = tile.getBoundingClientRect();
+
+  dragOffset = {
+    x:e.clientX-rect.left,
+    y:e.clientY-rect.top
+  };
+
+  ghost = document.createElement('div');
+  ghost.className = 'drag-ghost';
+
+  ghost.innerHTML =
+    '<img src="'+tile.querySelector('img').src+'">';
+
+  document.body.append(ghost);
+
+  moveGhost(e.clientX,e.clientY);
+
+  tile.classList.add('dragging');
+
+  tile.setPointerCapture?.(e.pointerId);
+
+  window.addEventListener('pointermove',onDragMove);
+  window.addEventListener('pointerup',endDrag,{once:true});
+}
+
+function moveGhost(x,y) {
+
+  if(ghost) {
+    ghost.style.left = (x-dragOffset.x)+'px';
+    ghost.style.top = (y-dragOffset.y)+'px';
+  }
+
+}
+
+function onDragMove(e) {
+
+  moveGhost(e.clientX,e.clientY);
+
+  document.querySelectorAll('.dropzone').forEach(z => {
+
+    const r = z.getBoundingClientRect();
+
+    z.classList.toggle(
+      'over',
+      e.clientX >= r.left &&
+      e.clientX <= r.right &&
+      e.clientY >= r.top &&
+      e.clientY <= r.bottom
+    );
+
+  });
+}
+
+function endDrag(e) {
+
+  window.removeEventListener('pointermove',onDragMove);
+
+  document.querySelectorAll('.dropzone').forEach(
+    z => z.classList.remove('over')
+  );
+
+  if(ghost) {
+    ghost.remove();
+    ghost = null;
+  }
+
+  document.querySelectorAll('.tile.dragging').forEach(
+    t => t.classList.remove('dragging')
+  );
+
+  if(activeDrag) {
+
+    const target = document
+      .elementFromPoint(e.clientX,e.clientY)
+      ?.closest('.dropzone');
+
+    if(target) {
+      moveItem(activeDrag,target.dataset.zone);
+    }
+
+  }
+
+  activeDrag = null;
+}
+
+function moveItem(id,zone) {
+
+  const item = state.items.find(i => i.id === id);
+
+  if(item && item.zone !== zone) {
+
+    snapshot();
+    item.zone = zone;
+
+    save();
+    render();
+
+  }
+}
+
+// ADD IMAGES
+
+$('imageInput').addEventListener('change',e => {
+
+  const files = [...e.target.files];
+
+  if(!files.length) return;
+
+  snapshot();
+
+  let remaining = files.length;
+
+  files.forEach(file => {
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+
+      state.items.push({
+        id:'i'+Date.now()+Math.random().toString(16).slice(2),
+        src:reader.result,
+        zone:'pool'
+      });
+
+      if(!--remaining) {
+        save();
+        render();
+      }
+
+    };
+
+    reader.readAsDataURL(file);
+
+  });
+
+  e.target.value = '';
+
+});
+
+// ADD TIER
+
+$('addTier').onclick = () => {
+
+  const label = prompt('New tier name:','New');
+
+  if(!label || !label.trim()) return;
+
+  snapshot();
+
+  const colors = [
+    '#bd8cff',
+    '#ff83c5',
+    '#67d6ce',
+    '#d5dbe5'
+  ];
+
+  state.tiers.push({
+    id:'t'+Date.now(),
+    label:label.trim().slice(0,12),
+    color:colors[state.tiers.length % colors.length]
+  });
+
+  save();
+  render();
+};
+
+// UNDO
+
+$('undoBtn').onclick = () => {
+
+  if(!history.length) return;
+
+  state = JSON.parse(history.pop());
+
+  save();
+  render();
+
+};
+
+// RESET
+
+$('resetBtn').onclick = () => {
+
+  if(!confirm('Reset the whole tier list?')) return;
+
+  snapshot();
+
+  state = {
+    tiers:structuredClone(defaultTiers),
+    items:[]
+  };
+
+  save();
+  render();
+
+};
+
+// SHARE LINK
+
+$('shareBtn').onclick = async () => {
+
+  try {
+
+    const encoded = btoa(
+      unescape(
+        encodeURIComponent(JSON.stringify(state))
+      )
+    );
+
+    const url =
+      location.href.split('#')[0]+'#'+encoded;
+
+    await navigator.clipboard.writeText(url);
+
+    alert('Share link copied!');
+
+  } catch(e) {
+
+    prompt(
+      'Copy your share link:',
+      location.href
+    );
+
+  }
+
+};
+
+// EXPORT PNG
+
+$('exportBtn').onclick = async () => {
+
+  if(!window.html2canvas) {
+    alert('PNG export needs an internet connection.');
+    return;
+  }
+
+  const target = document.querySelector('.panel');
+
+  const canvas = await html2canvas(target,{
+    backgroundColor:'#071426',
+    scale:2,
+    useCORS:true
+  });
+
+  const a = document.createElement('a');
+
+  a.download = 'Dbrouz-Tier-Maker.png';
+  a.href = canvas.toDataURL('image/png');
+
+  a.click();
+
+};
+
+// LOAD SHARED LIST
+
+function loadShare() {
+
+  if(!location.hash) return;
+
+  try {
+
+    const decoded = JSON.parse(
+      decodeURIComponent(
+        escape(atob(location.hash.slice(1)))
+      )
+    );
+
+    if(decoded.tiers && decoded.items) {
+      state = decoded;
+    }
+
+  } catch(e) {}
+
+}
+
+// START
+
+restore();
+loadShare();
+render();
+
+</script>
+
+</body>
+</html>
